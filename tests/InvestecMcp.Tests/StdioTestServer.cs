@@ -20,6 +20,7 @@ internal static class StdioTestServer
                         ["INVESTEC_CLIENT_ID"] = "synthetic-client",
                         ["INVESTEC_CLIENT_SECRET"] = "synthetic-secret",
                         ["INVESTEC_API_KEY"] = "synthetic-key",
+                        ["INVESTEC_API_ENVIRONMENT"] = "production",
                         ["INVESTEC_SCOPES"] = "accounts"
                     }).Build());
                 server.Services.AddSingleton(options);

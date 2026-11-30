@@ -20,6 +20,7 @@ public sealed class ProductionToolDiscoveryTests
         startInfo.Environment["INVESTEC_CLIENT_ID"] = "synthetic-client";
         startInfo.Environment["INVESTEC_CLIENT_SECRET"] = "synthetic-secret";
         startInfo.Environment["INVESTEC_API_KEY"] = "synthetic-key";
+        startInfo.Environment["INVESTEC_API_ENVIRONMENT"] = "production";
         startInfo.Environment["INVESTEC_SCOPES"] = "accounts";
         await RunDiscoveryAsync(startInfo);
     }

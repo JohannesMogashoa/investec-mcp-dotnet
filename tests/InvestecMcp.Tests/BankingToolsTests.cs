@@ -39,6 +39,7 @@ public sealed class BankingToolsTests
             ["INVESTEC_CLIENT_ID"] = "synthetic-id",
             ["INVESTEC_CLIENT_SECRET"] = "synthetic-secret",
             ["INVESTEC_API_KEY"] = "synthetic-key",
+            ["INVESTEC_API_ENVIRONMENT"] = "production",
             ["INVESTEC_SCOPES"] = "accounts"
         }).Build());
 

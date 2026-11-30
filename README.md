@@ -13,10 +13,13 @@ INVESTEC_API_ENVIRONMENT=sandbox
 INVESTEC_CLIENT_ID=<sandbox client ID>
 INVESTEC_CLIENT_SECRET=<sandbox client secret>
 INVESTEC_API_KEY=<sandbox API key>
-INVESTEC_SCOPES=accounts balances transactions
 ```
 
-Keep credentials in a private environment or OS secret store. Do not put them in this repository or directly in shared MCP configuration. Sandbox data is mock data and stateless. Calls can be repeated, and balances do not change after sandbox transfers. The connector remains read-only and does not expose transfer, payment, or document tools.
+The server requests the fixed read scopes (`accounts balances transactions`) and obtains and refreshes its own bearer token. Keep credentials in a private environment or OS secret store. Do not put them in this repository or directly in shared MCP configuration. Sandbox data is mock data and stateless. Calls can be repeated, and balances do not change after sandbox transfers. The connector remains read-only and does not expose transfer, payment, or document tools.
+
+Copy [.env.sandbox.example](.env.sandbox.example) to `.env.sandbox`, fill in the published sandbox credentials, then run `./scripts/test-sandbox.sh`. This explicit external check reports only pass/fail details and never prints account or transaction payloads. It is not part of routine CI.
+
+To verify a configured local connection without opening an MCP session, run `dotnet run --project src/InvestecMcp -- --check-connection`. It validates configuration, the exact three-tool set, token acquisition, and account discovery, and reports no banking payloads. The environment must be explicitly set to `sandbox` or `production`; there is no production default.
 
 The server exchanges these values for a short-lived bearer token and refreshes it in memory. Users should not obtain or paste bearer tokens into MCP configuration. Production follows the same flow with a restricted production Direct API connection and the fixed production Investec origin.
 

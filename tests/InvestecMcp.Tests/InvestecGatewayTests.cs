@@ -66,6 +66,7 @@ public sealed class InvestecGatewayTests
             ["INVESTEC_CLIENT_ID"] = "test-client",
             ["INVESTEC_CLIENT_SECRET"] = "test-secret",
             ["INVESTEC_API_KEY"] = "test-key",
+            ["INVESTEC_API_ENVIRONMENT"] = "production",
             ["INVESTEC_SCOPES"] = "accounts"
         }).Build());
 

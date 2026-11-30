@@ -148,6 +148,7 @@ public sealed class BankingSecurityTests
             ["INVESTEC_CLIENT_ID"] = "synthetic-id",
             ["INVESTEC_CLIENT_SECRET"] = "synthetic-secret",
             ["INVESTEC_API_KEY"] = "synthetic-key",
+            ["INVESTEC_API_ENVIRONMENT"] = "production",
             ["INVESTEC_SCOPES"] = "accounts",
             ["INVESTEC_ALLOWED_ACCOUNT_IDS"] = allowedAccountIds,
             ["INVESTEC_MAX_RESPONSE_BYTES"] = maxResponseBytes?.ToString(),

@@ -7,6 +7,7 @@ public sealed class InvestecOptions
 {
     private static readonly HashSet<string> ApprovedScopes =
         new(StringComparer.Ordinal) { "accounts", "balances", "transactions" };
+    private const string ReadScopes = "accounts balances transactions";
 
     private InvestecOptions(
         string clientId,
@@ -53,16 +54,18 @@ public sealed class InvestecOptions
         var clientId = Required(configuration, "INVESTEC_CLIENT_ID");
         var clientSecret = Required(configuration, "INVESTEC_CLIENT_SECRET");
         var apiKey = Required(configuration, "INVESTEC_API_KEY");
-        var scopes = Required(configuration, "INVESTEC_SCOPES")
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-        if (scopes.Length == 0 || scopes.Distinct(StringComparer.Ordinal).Count() != scopes.Length ||
-            scopes.Any(scope => !ApprovedScopes.Contains(scope)))
+        var configuredScopes = configuration["INVESTEC_SCOPES"];
+        if (!string.IsNullOrWhiteSpace(configuredScopes))
         {
-            throw Invalid("INVESTEC_SCOPES");
+            var scopes = configuredScopes.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (scopes.Length == 0 || scopes.Distinct(StringComparer.Ordinal).Count() != scopes.Length ||
+                scopes.Any(scope => !ApprovedScopes.Contains(scope)))
+            {
+                throw Invalid("INVESTEC_SCOPES");
+            }
         }
 
-        var environment = configuration["INVESTEC_API_ENVIRONMENT"] ?? "production";
+        var environment = Required(configuration, "INVESTEC_API_ENVIRONMENT");
         var origin = environment switch
         {
             "production" => "https://openapi.investec.com",
@@ -95,7 +98,7 @@ public sealed class InvestecOptions
             clientId,
             clientSecret,
             apiKey,
-            string.Join(' ', scopes),
+            ReadScopes,
             allowlist,
             new Uri($"{origin}/za/pb/v1/"),
             new Uri($"{origin}/identity/v2/oauth2/token"),

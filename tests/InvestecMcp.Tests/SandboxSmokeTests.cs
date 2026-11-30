@@ -12,6 +12,7 @@ public sealed class SandboxSmokeTests
         var environmentFile = Environment.GetEnvironmentVariable("INVESTEC_SANDBOX_SMOKE_ENV_FILE");
         if (string.IsNullOrWhiteSpace(environmentFile))
         {
+            Console.WriteLine("SKIPPED: sandbox smoke test is opt-in; run scripts/test-sandbox.sh with sandbox credentials.");
             return;
         }
 
@@ -34,7 +35,6 @@ public sealed class SandboxSmokeTests
         }
 
         Assert.Equal("sandbox", startInfo.Environment["INVESTEC_API_ENVIRONMENT"]);
-        Assert.Equal("accounts balances transactions", startInfo.Environment["INVESTEC_SCOPES"]);
         var clientSecret = startInfo.Environment["INVESTEC_CLIENT_SECRET"];
         var apiKey = startInfo.Environment["INVESTEC_API_KEY"];
         Assert.False(string.IsNullOrWhiteSpace(clientSecret));

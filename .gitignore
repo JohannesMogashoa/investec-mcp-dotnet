@@ -18,4 +18,5 @@ TestResults/
 .env
 .env.*
 !.env.example
+!.env.sandbox.example
 appsettings.Local.json

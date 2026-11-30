@@ -21,6 +21,8 @@ public sealed class DockerProtocolTests
         startInfo.ArgumentList.Insert(startInfo.ArgumentList.Count - 1, "-e");
         startInfo.ArgumentList.Insert(startInfo.ArgumentList.Count - 1, "INVESTEC_API_KEY=synthetic-key");
         startInfo.ArgumentList.Insert(startInfo.ArgumentList.Count - 1, "-e");
+        startInfo.ArgumentList.Insert(startInfo.ArgumentList.Count - 1, "INVESTEC_API_ENVIRONMENT=production");
+        startInfo.ArgumentList.Insert(startInfo.ArgumentList.Count - 1, "-e");
         startInfo.ArgumentList.Insert(startInfo.ArgumentList.Count - 1, "INVESTEC_SCOPES=accounts");
         await ProductionToolDiscoveryTests.RunDiscoveryAsync(startInfo);
     }

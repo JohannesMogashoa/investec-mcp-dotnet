@@ -13,7 +13,16 @@ namespace InvestecMcp;
 
 internal static class Program
 {
-    private static Task Main(string[] args) => RunAsync(args);
+    private static async Task Main(string[] args)
+    {
+        if (args is ["--check-connection"])
+        {
+            Environment.ExitCode = await ConnectionDiagnostics.RunAsync();
+            return;
+        }
+
+        await RunAsync(args);
+    }
 
     internal static Task RunAsync(string[] args, Action<IMcpServerBuilder>? configureTools = null)
     {

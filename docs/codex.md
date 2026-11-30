@@ -8,7 +8,7 @@ V1 targets Codex as its interactive MCP client. Build the production image from 
 docker build -t investec-mcp:local .
 ```
 
-Create a private environment file outside the repository containing the settings in [local configuration](configuration.md). For the published mock sandbox, set `INVESTEC_API_ENVIRONMENT=sandbox` and `INVESTEC_SCOPES=accounts balances transactions`, then use the sandbox client ID, secret, and API key from the [Private Bank OpenAPI document](sa-pb-account-information.yaml). Set file permissions to user read/write only. Never paste credentials into `codex mcp add` arguments or a shared config file.
+Create a private environment file outside the repository containing the settings in [local configuration](configuration.md). For the published mock sandbox, set `INVESTEC_API_ENVIRONMENT=sandbox`, then use the sandbox client ID, secret, and API key from the [Private Bank OpenAPI document](sa-pb-account-information.yaml). The server requests the three approved read scopes automatically. Set file permissions to user read/write only. Never paste credentials into `codex mcp add` arguments or a shared config file.
 
 Register the stdio server with Codex, replacing the path with the absolute path to your private environment file:
 

@@ -10,6 +10,7 @@ public sealed class InvestecOptionsTests
         ["INVESTEC_CLIENT_ID"] = "synthetic-client",
         ["INVESTEC_CLIENT_SECRET"] = "secret-sentinel",
         ["INVESTEC_API_KEY"] = "synthetic-key",
+        ["INVESTEC_API_ENVIRONMENT"] = "production",
         ["INVESTEC_SCOPES"] = "accounts"
     };
 
@@ -20,7 +21,7 @@ public sealed class InvestecOptionsTests
 
         Assert.Equal("https://openapi.investec.com/za/pb/v1/", options.ApiBaseUri.AbsoluteUri);
         Assert.Equal("https://openapi.investec.com/identity/v2/oauth2/token", options.TokenUri.AbsoluteUri);
-        Assert.Equal("accounts", options.Scopes);
+        Assert.Equal("accounts balances transactions", options.Scopes);
         Assert.Equal(90, options.MaxTransactionDays);
         Assert.Equal(200, options.MaxTransactionItems);
         Assert.Equal(65536, options.MaxResponseBytes);
@@ -39,7 +40,6 @@ public sealed class InvestecOptionsTests
     [InlineData("INVESTEC_CLIENT_ID", null)]
     [InlineData("INVESTEC_CLIENT_SECRET", " ")]
     [InlineData("INVESTEC_API_KEY", null)]
-    [InlineData("INVESTEC_SCOPES", null)]
     [InlineData("INVESTEC_SCOPES", "accounts transfers")]
     [InlineData("INVESTEC_SCOPES", "accounts beneficiarypayments")]
     [InlineData("INVESTEC_SCOPES", "accounts accounts")]
