@@ -1,0 +1,39 @@
+name: Bug report
+description: Report a reproducible defect using synthetic data.
+title: "bug: "
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include credentials, real account details, transaction data, tokens, or private logs. Use synthetic examples only."
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The release tag or commit where you observed the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+      description: Explain what you expected and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Include the smallest reproducible steps with synthetic data.
+      placeholder: |
+        1. Configure ...
+        2. Call ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Checks and environment
+      description: List commands run, operating system, .NET SDK, and MCP client.
+    validations:
+      required: false

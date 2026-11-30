@@ -1,0 +1,35 @@
+name: Feature request
+description: Propose a scoped improvement that preserves the project's security boundaries.
+title: "feature: "
+body:
+  - type: markdown
+    attributes:
+      value: "This project is local, stdio-only, and read-only. Do not include credentials or real banking data."
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or user need
+      description: What should a user be able to do, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the smallest useful change.
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security and data impact
+      description: Explain permission, account access, data handling, or output-bound implications.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable outcomes and synthetic validation examples.
+    validations:
+      required: true

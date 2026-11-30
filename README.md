@@ -25,6 +25,8 @@ The server exchanges these values for a short-lived bearer token and refreshes i
 
 See [Codex setup](docs/codex.md), [sandbox and production configuration](docs/configuration.md), [Docker stdio setup](docs/docker.md), and [security and operations](docs/security.md). Claude Desktop and Copilot source-build setup is documented in [native desktop setup](docs/native-clients.md). Banking tool results may be sent by your MCP client to a hosted AI provider; review its data handling before connecting real accounts.
 
+This project is licensed under the [MIT License](LICENSE). Before contributing, read [contribution guidance](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities using the private process in [SECURITY.md](SECURITY.md), not a public issue.
+
 ## Build and run
 
 Install SDK 11.0.100 as pinned in [global.json](global.json). With the .NET Backports repository configured in Ubuntu 22.04 under WSL, run `sudo apt install dotnet-sdk-11.0`. The project also accepts an SDK installed in the repository’s `.dotnet/` directory.
