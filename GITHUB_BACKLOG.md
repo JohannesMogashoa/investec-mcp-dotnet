@@ -1,11 +1,12 @@
-# GitHub Implementation Backlog — Investec MCP V1
+# GitHub Implementation Backlog — Investec MCP
 
-**Target repository:** New user-controlled repository (not specified; do not write issues to upstream).  
+**Repository:** `JohannesMogashoa/investec-mcp-dotnet`; do not write issues to the Python upstream.
 **Baseline:** `TECHNICAL_SPEC.md` (2026-11-24).  
-**Process:** Create six V1 milestone labels (M0–M5) and a Post-V1 milestone, epics as tracking issues, and the issue-ready tasks below. All tasks link to the technical specification.
+**Direction:** [Sandbox-first installable OSS project](docs/project-direction.md) (2026-11-30).
+**Process:** Preserve V1 planning identifiers for history and use the post-V1 tickets below for the public product roadmap.
 **Estimation:** S ≤ 2h, M 2–4h, L 4–8h, XL >8h (split XL if discovered).
 
-**V1 scope decision (2026-11-24):** Codex acceptance, native and Docker synthetic protocol checks, read-only mock sandbox smoke, and local quality checks form the release gate. Claude Desktop, VS Code/Copilot, production-key comparison, and a hosted GitHub CI run are deferred until the required clients, key, or repository exist. Existing ticket IDs remain stable for history.
+**V1 result (2026-11-24):** Codex acceptance, native and Docker synthetic protocol checks, read-only mock sandbox smoke, local quality checks, and the first hosted CI run passed. The post-V1 priority is installation, sandbox onboarding, OSS governance, and contributor experience. Production-key comparison is optional compatibility work. Existing ticket IDs remain stable for history.
 
 ## Milestones / critical path
 
@@ -18,6 +19,8 @@
 | M4 — Codex and Docker | Deploy/install locally | 22–23, 27 | Codex plus native and Docker protocol checks pass |
 | M5 — Release | Final validation, documentation | 24–26 | Revised V1 definition of done achieved |
 | Post-V1 — Additional clients | Client acceptance when installed | 20–21 | Claude Desktop and Copilot pass separately |
+| M6 — OSS and sandbox onboarding | Public project and first-run experience | 28–31 | Contributor-ready; sandbox check is explicit and reliable |
+| M7 — Package and registry | Installable local-plugin distribution | 32–35 | Versioned package installs, prompts for secrets, and passes sandbox acceptance |
 
 **Dependency chain:** 01 → 02 → 05 → 06 → 07 → 10 → 11/12 → 13 → 17 → 22/23 and 27 → 24 → 26. Other tasks are parallelizable as indicated. #20–21 are post-V1 and do not block #26.
 
@@ -39,7 +42,7 @@
 **Description:** Create a new repository with one production `.NET 11` executable project and one test project. Add `.slnx`, pinned SDK `global.json`, `.editorconfig`, gitignore, dependency lock policy, and base README. No Python in runtime. 
 
 **Acceptance criteria:**
-- [ ] `dotnet restore`, `dotnet build -c Release`, `dotnet test` run on clean checkout.
+- [x] `dotnet restore`, `dotnet build -c Release`, `dotnet test` run on clean checkout and hosted CI.
 - [x] Production app uses Generic Host, DI and official `ModelContextProtocol` SDK for `stdio`.
 - [x] No listener is opened on an HTTP port.
 - [x] stdout reserved exclusively for MCP protocol messages.
@@ -401,14 +404,14 @@ Document the sandbox as the recommended exploration mode, including its mock-dat
 **Description:** Run and document V1 DoD, review security exceptions, tag `v0.1.0` when criteria are met, publish no secrets.
 
 **Acceptance criteria:**
-- [x] All V1 P0 behavior complete; unresolved API contract and hosted CI items documented as limitations or post-V1 gates.
+- [x] All V1 P0 behavior complete; unresolved API contract items documented as limitations or post-V1 gates.
 - [x] Local quality checks, synthetic end-to-end and Docker tests green; CI workflow inspected locally.
 - [x] Codex registration, discovery, and read-tool acceptance passed.
 - [x] No payment permissions or tools in the connector; production key permission validation is post-V1.
 - [x] Read-only mock sandbox smoke report contains no private banking data.
 - [x] Release notes and known limitations published.
 
-**Result:** The local V1 gate passed on 2026-11-24; see [release status](docs/release-status.md) and [release notes](docs/release-notes-v0.1.0.md). Hosted CI requires a GitHub repository and remains post-V1.
+**Result:** The local V1 gate passed on 2026-11-24; see [release status](docs/release-status.md) and [release notes](docs/release-notes-v0.1.0.md). The tagged commit was pushed to GitHub and its first hosted CI run passed.
 
 ### #27 — Codex and protocol acceptance
 **Labels:** `type:test`, `area:hosting`, `priority:P0`, `size:M`
@@ -423,22 +426,119 @@ Document the sandbox as the recommended exploration mode, including its mock-dat
 - [x] Native and Docker stdio protocol tests work with controlled synthetic responses; Docker-backed Codex works with the documented private environment setup.
 - [x] Account restrictions and safe failure behavior are observed without recording returned banking data.
 
-## Optional post-V1 issues (do not put in V1 release milestone)
-- Claude Desktop and VS Code/Copilot acceptance (#20–21).
+## Post-V1 public product roadmap
+
+### #28 — Add OSS governance and contribution foundation
+**Labels:** `type:docs`, `type:chore`, `area:docs`, `priority:P0`, `size:M`
+**Milestone:** M6
+**Depends on:** 26
+
+Add a recognized open-source license, `CONTRIBUTING.md`, code of conduct, vulnerability-reporting policy, issue forms, and a pull-request template. Document the read-only security invariants and how forks can deliberately diverge without implying that upstream accepts payment capabilities.
+
+**Acceptance criteria:**
+- [ ] Repository has an explicit OSI-recognized license selected by the maintainer.
+- [ ] Contributor setup and synthetic test commands work without Investec credentials.
+- [ ] Security reports have a private disclosure path.
+- [ ] Feature and security changes have useful issue/PR templates.
+
+### #29 — Make sandbox onboarding the primary quickstart
+**Labels:** `type:docs`, `area:docs`, `area:investec-api`, `priority:P0`, `size:S`
+**Milestone:** M6
+**Depends on:** 28
+
+Provide a placeholder-only sandbox environment template and one canonical quickstart from credentials to three successful read calls. Keep published sandbox values sourced from Investec documentation rather than application defaults.
+
+**Acceptance criteria:**
+- [ ] README leads with sandbox installation and authentication.
+- [ ] Example configuration contains no usable credential values.
+- [ ] Quickstart explains that the server obtains and refreshes bearer tokens.
+- [ ] Production is documented as the same flow with a restricted key.
+
+### #30 — Add explicit connection diagnostics and sandbox smoke behavior
+**Labels:** `type:feature`, `type:test`, `area:auth`, `area:testing`, `priority:P0`, `size:M`
+**Milestone:** M6
+**Depends on:** 29
+
+Add a local connection-check command or equivalent harness that validates configuration, token acquisition, account discovery, and exact tool availability without printing banking payloads. An explicitly requested sandbox smoke test must not silently pass when credentials are absent.
+
+**Acceptance criteria:**
+- [ ] Missing configuration produces a clear skipped or failed diagnostic, never a false pass.
+- [ ] Successful diagnostics report only sanitized step results.
+- [ ] Sandbox smoke remains opt-in and does not gate routine PRs on external availability.
+- [ ] Synthetic CI covers the diagnostic behavior without credentials.
+
+### #31 — Make environment and read scopes application invariants
+**Labels:** `type:security`, `area:auth`, `priority:P0`, `size:M`
+**Milestone:** M6
+**Depends on:** 30
+
+Require an explicit sandbox or production selection for interactive/package configuration. Stop requiring ordinary users to type the approved scope set; request only `accounts`, `balances`, and `transactions` by construction while preserving tests that reject write scopes at lower configuration boundaries.
+
+**Acceptance criteria:**
+- [ ] Missing or unknown environment fails safely without defaulting to production.
+- [ ] Normal installation exposes no configurable write scopes.
+- [ ] Sandbox and production use identical tool contracts and token behavior.
+- [ ] Existing endpoint, authorization, and forbidden-write tests remain green.
+
+### #32 — Publish versioned OCI images to GHCR
+**Labels:** `type:ci`, `area:docker`, `priority:P0`, `size:M`
+**Milestone:** M7
+**Depends on:** 28,31
+
+Publish multi-architecture, versioned production images from signed tags. Preserve non-root execution, no exposed ports, locked dependencies, and `stdio` entrypoint behavior.
+
+**Acceptance criteria:**
+- [ ] A documented `ghcr.io` image can be pulled without cloning the repository.
+- [ ] Release tags are immutable and include provenance/SBOM information where supported.
+- [ ] Published-image protocol and isolation checks pass.
+
+### #33 — Add and publish official MCP Registry metadata
+**Labels:** `type:feature`, `area:hosting`, `priority:P0`, `size:M`
+**Milestone:** M7
+**Depends on:** 32
+
+Add `server.json` for the OCI `stdio` package. Declare sandbox/production as an explicit choice, mark the client ID, client secret, and API key as required secrets, and keep the optional local account allowlist restrictive only.
+
+**Acceptance criteria:**
+- [ ] Registry schema and publication validation pass.
+- [ ] Metadata references an immutable released package.
+- [ ] Secret fields are never embedded in package arguments, logs, or repository content.
+- [ ] A compatible client can install, configure, and launch the server from the metadata.
+
+### #34 — Cross-client package and sandbox acceptance
+**Labels:** `type:test`, `area:hosting`, `priority:P1`, `size:L`
+**Milestone:** M7
+**Depends on:** 20,21,33
+
+Validate install/configure/launch behavior in supported clients using the sandbox first. Record client versions and sanitized pass/fail evidence. Do not make real production data part of acceptance.
+
+**Acceptance criteria:**
+- [ ] Each supported client discovers exactly the three read tools.
+- [ ] All three tools work against sandbox mock data.
+- [ ] Credentials are stored or passed through the client's documented secret mechanism.
+- [ ] Removal/uninstall instructions delete local configuration without claiming to revoke Investec credentials.
+
+### #35 — Evaluate desktop-friendly packaging
+**Labels:** `type:research`, `area:hosting`, `priority:P2`, `size:M`
+**Milestone:** M7
+**Depends on:** 33,34
+
+Evaluate self-contained binaries or an MCP bundle for users who do not want Docker or a separately installed .NET runtime. Choose a format only after testing update, integrity, signing, secret input, and uninstall behavior on target platforms.
+
+## Optional later work
+
 - Restricted production-key and authoritative-view comparison; date and paging contract validation beyond the mock sandbox smoke.
-- Hosted GitHub CI and branch protection after a destination repository exists.
 - Pending transaction endpoint, once verified.
 - Deterministic `get_spending_summary` / categorization and transfer exclusion rules.
 - Secure local persistence and retention lifecycle.
-- Streamable HTTP, remote MCP authorization and ChatGPT connectivity.
-- Desktop packaging / native installer / MCP desktop extension.
+- Streamable HTTP, remote MCP authorization, multi-tenancy, and ChatGPT connectivity as a separate architecture.
 
 ## GitHub project configuration
 
-**Issue templates** (after repository is created): feature, security, defect. **Suggested Project fields:** Status, Priority, Milestone, Size, Target Release. **Views:** Board grouped by Status; Table grouped by Milestone; Blocked issues filter. **Branch naming:** `feat/NN-short-description`, `security/NN-short-description`, `test/NN-short-description`. **PR checks:** CI pass, linked issue, tests for changed behavior, security checklist for banking/API changes.
+**Issue templates:** feature, security, defect. **Suggested Project fields:** Status, Priority, Milestone, Size, Target Release. **Views:** Board grouped by Status; Table grouped by Milestone; Blocked issues filter. **Branch naming:** `feat/NN-short-description`, `security/NN-short-description`, `test/NN-short-description`. **PR checks:** CI pass, linked issue, tests for changed behavior, security checklist for banking/API changes.
 
 **Suggested epics (optional):** EPIC-A Secure banking foundation (#03–09), EPIC-B MCP tools (#10–14), EPIC-C Verification and CI (#15–19), EPIC-D Codex delivery and container (#22–27), EPIC-E Additional clients (#20–21). Issue numbers above are *planning identifiers*, not actual GitHub issue numbers. Actual numbers are assigned when created.
 
 ## GitHub CLI import guidance
 
-When a user-owned destination repository is selected, create labels/milestones and issues there. No issues have been created yet. To avoid guessing issue numbers or assuming dependency identifiers, import in order, then rewrite dependency links using the assigned GitHub issue numbers. `ISSUES.json` has not been generated in this checkout; this Markdown backlog is the current import source.
+Create labels, milestones, and issues in `JohannesMogashoa/investec-mcp-dotnet`. No issues have been created yet. To avoid confusing planning IDs with assigned GitHub issue numbers, import in order and then rewrite dependency links. `ISSUES.json` has not been generated; this Markdown backlog is the current import source.

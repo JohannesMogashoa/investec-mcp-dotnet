@@ -15,4 +15,8 @@ The local V1 acceptance record is in [release-status.md](release-status.md).
 - The default maximum transaction window is 90 calendar days. Live Investec lookback, boundary, and timezone behavior has not been verified.
 - Account discovery is cached for five minutes. Restart the server after urgent bank-side account or key revocation.
 - Codex acceptance used the published mock sandbox. Native and Docker synthetic protocol tests passed separately. Local account restrictions were observed in a separate Codex run; bank-side account restriction is unverified.
-- Claude Desktop and VS Code/Copilot acceptance, hosted CI, full sandbox date/paging verification, live API acceptance, and production permission verification are post-V1 checks. No GitHub repository or production key is currently configured for those checks.
+- Claude Desktop and VS Code/Copilot acceptance, full sandbox date/paging verification, live API acceptance, and production permission verification were outside the V1 gate. The commit was later pushed to GitHub and its first hosted CI run passed; no production key is configured.
+
+## Subsequent direction
+
+After V1, the project adopted a sandbox-first OSS direction focused on installable local packaging, secret-aware MCP configuration, contributor experience, and MCP Registry discovery. See [project direction](project-direction.md). These goals describe later releases and are not claimed as `v0.1.0` features.

@@ -1,5 +1,7 @@
 # Docker stdio setup
 
+This page builds the current image from source. The planned public distribution will publish versioned images to GitHub Container Registry and reference an immutable image from MCP Registry metadata. Until that release exists, use the local build below; do not substitute an undocumented image tag.
+
 Build the production image from the repository root:
 
 ```sh

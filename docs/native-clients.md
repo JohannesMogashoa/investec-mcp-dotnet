@@ -1,5 +1,7 @@
 # Native desktop setup
 
+These instructions describe the current source-build installation. The target public experience is installation from a versioned package and MCP Registry entry, with the client prompting for sandbox or production plus the three Investec credential values as secrets. See [project direction](project-direction.md). Client-specific package acceptance has not yet been completed.
+
 Publish the server from the repository root:
 
 ```sh
@@ -88,6 +90,6 @@ For the Copilot user `mcp-config.json`, use:
 
 This test executable needs no Investec credentials and returns only invented account and transaction data. It is for acceptance testing only; do not deploy it as the production connector. Fully restart the client, then confirm exactly the three read tools appear. Call `get_accounts` and use its `synthetic-account` ID for `get_account_balance`. Call `get_account_transactions` for that ID with both dates set to today's `YYYY-MM-DD` date. Confirm all three succeed, while an unknown account ID and a write-tool name such as `transfer_money` fail. Remove the temporary `investecSynthetic` entry after acceptance.
 
-Then use the production server with restricted Investec sandbox credentials. In each desktop client, repeat discovery and all three read calls against one authorized sandbox account and a short date range. Record pass/fail only; do not save responses or screenshots with banking data. Production account acceptance requires a separately restricted production key.
+Then use the production server executable with Investec sandbox credentials. In each desktop client, repeat discovery and all three read calls against one sandbox mock account and a short date range. Record pass/fail only; do not save responses or screenshots containing returned data. This is the primary client acceptance path. Live production acceptance is optional and requires a separately restricted production key.
 
 If the server is missing, first validate the JSON syntax, executable path, .NET runtime availability, and process environment. Restart the desktop client completely. Check its MCP server status and stderr logs for a configuration setting name or sanitized error code. If a malformed edit prevents loading, restore the previous valid JSON entry and restart. For VS Code remote sessions or Dev Containers, the command, DLL, and credentials must exist where the Copilot harness runs. See [Docker setup](docker.md) for an alternative launch path.

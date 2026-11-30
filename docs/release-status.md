@@ -14,10 +14,14 @@ This is a sanitized acceptance record for `v0.1.0`. V1 targets Codex and native 
 
 ## Known limitations and follow-up
 
-- This checkout has no GitHub remote, so hosted CI and repository protections are unverified. V1 is scoped to local Codex and protocol checks; hosted CI remains a delivery follow-up.
+- The tagged commit was subsequently pushed to `JohannesMogashoa/investec-mcp-dotnet`, and its first hosted GitHub Actions run passed. Default-branch protection and required checks still need to be enabled.
 - Claude Desktop and Copilot are not installed for acceptance on this machine. Their setup guides remain for a later phase and are outside the revised V1 gate.
 - Sandbox date boundaries, pagination behavior, and bank-side account restriction still need verification beyond the successful short-range smoke test. Local account restriction was verified in Codex.
 - The local OpenAPI file declares the three read scopes, but live key permission labels and enforcement, transaction date limits, and pagination request behavior remain unconfirmed. Additional or contradictory transaction page metadata returns an incomplete-response error. Full history is not claimed.
 - A restricted production key and live read-only smoke comparison have not been verified. Record only pass/fail and sanitized divergences when this is done.
 
-The local V1 gate passed on 2026-11-24. [Release notes](release-notes-v0.1.0.md) record the included behavior and limitations. Hosted CI, other clients, and production access have separate post-V1 acceptance gates.
+The local V1 gate passed on 2026-11-24. [Release notes](release-notes-v0.1.0.md) record the included behavior and limitations.
+
+## Direction after V1
+
+The project now targets a sandbox-first, installable OSS experience rather than a personal production integration as its primary milestone. The next release should establish the open-source contribution foundation, add explicit sandbox connection diagnostics, publish a versioned local package, and describe its secret inputs through MCP Registry metadata. Production remains supported through the same client-credentials flow but is optional compatibility testing. See [project direction](project-direction.md) and the [implementation plan](implementation-plan.md).

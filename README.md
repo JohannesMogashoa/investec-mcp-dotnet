@@ -1,8 +1,10 @@
 # Investec MCP
 
-Investec MCP is a .NET 11 stdio server that provides three read-only Investec tools for listing accounts, reading balances, and retrieving transactions. You can try the connector with Investec's stateless mock-data sandbox before configuring a production key.
+Investec MCP is an open-source, sandbox-first .NET 11 MCP server for listing Investec accounts, reading balances, and retrieving transactions. The project is moving toward an installable local-plugin experience: install a published package, choose sandbox or production, enter the corresponding Investec credentials through secret-aware configuration, and use the same three read-only tools in either environment.
 
-## Try sandbox mode
+The current `v0.1.0` release is a working `stdio` server that can be built from source or run with Docker. Its sandbox flow has been exercised against Investec's mock API. Published package installation and MCP Registry discovery are the next delivery milestone; see [project direction](docs/project-direction.md) and the [implementation backlog](GITHUB_BACKLOG.md).
+
+## Start with the sandbox
 
 Set the following environment variables for the MCP server process, using sandbox credentials supplied by Investec:
 
@@ -16,7 +18,9 @@ INVESTEC_SCOPES=accounts balances transactions
 
 Keep credentials in a private environment or OS secret store. Do not put them in this repository or directly in shared MCP configuration. Sandbox data is mock data and stateless. Calls can be repeated, and balances do not change after sandbox transfers. The connector remains read-only and does not expose transfer, payment, or document tools.
 
-See [Codex setup](docs/codex.md), [sandbox and production configuration](docs/configuration.md), [Docker stdio setup](docs/docker.md), and [security and operations](docs/security.md). Claude Desktop and Copilot setup is documented for a later phase in [native desktop setup](docs/native-clients.md). Banking tool results may be sent by your MCP client to a hosted AI provider; review its data handling before connecting real accounts.
+The server exchanges these values for a short-lived bearer token and refreshes it in memory. Users should not obtain or paste bearer tokens into MCP configuration. Production follows the same flow with a restricted production Direct API connection and the fixed production Investec origin.
+
+See [Codex setup](docs/codex.md), [sandbox and production configuration](docs/configuration.md), [Docker stdio setup](docs/docker.md), and [security and operations](docs/security.md). Claude Desktop and Copilot source-build setup is documented in [native desktop setup](docs/native-clients.md). Banking tool results may be sent by your MCP client to a hosted AI provider; review its data handling before connecting real accounts.
 
 ## Build and run
 

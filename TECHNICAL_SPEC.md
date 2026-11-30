@@ -2,7 +2,8 @@
 
 **Status:** Implemented V1 baseline; local release acceptance passed
 **Date:** 2026-11-24  
-**Target:** Single-user, local `stdio` MCP server for Codex with native and Docker protocol checks
+**V1 target:** Single-user, local `stdio` MCP server for Codex with native and Docker protocol checks
+**Post-V1 direction (2026-11-30):** Sandbox-first, installable open-source MCP package; see [project direction](docs/project-direction.md)
 **Technology:** .NET 11, C#, official `ModelContextProtocol` C# SDK, `HttpClient`, xUnit or equivalent test stack  
 **Source reference:** https://github.com/Nicolaas0411/investec-mcp  
 **Important:** This is a new .NET implementation based on the behavior of the Python upstream project, not a change to the upstream repo. API shapes and permission details must be contract-tested with Investec's current documentation/sandbox before production banking data is used. The local `docs/sa-pb-account-information.yaml` is the OpenAPI contract reference for the three V1 read endpoints.
@@ -17,10 +18,18 @@ The upstream Python project provides Investec API access through MCP, but the in
 3. A payment/transfer cannot be triggered by any MCP tool or reachable Investec HTTP client method, including a malicious tool argument or prompt injection in a transaction description.
 4. Account/balance/transaction responses are typed, bounded, sanitized, and verified against controlled fixtures and a read-only mock sandbox smoke test.
 5. A non-root Docker container can be launched interactively with `-i` to serve MCP over standard input/output.
-6. Unit, protocol, and security tests pass locally without live credentials. The CI workflow is ready for a future hosted repository.
+6. Unit, protocol, and security tests pass without live credentials. The hosted GitHub Actions workflow validates the tagged baseline.
 
 ### Non-goals
-No payments/transfers, beneficiaries, profiles, documents, databases, persistent transaction caching, autonomous analytics, scheduling, public hosting, OAuth login for MCP clients, marketplace publication, multi-tenancy, or ChatGPT remote connector in V1. Claude Desktop/Copilot acceptance, production-key comparison, and hosted GitHub CI are post-V1 validation work. Do not add generic HTTP request or arbitrary URL tools. Financial aggregation can be added later as deterministic services.
+No payments/transfers, beneficiaries, profiles, documents, databases, persistent transaction caching, autonomous analytics, scheduling, public hosting, OAuth login for MCP clients, marketplace publication, multi-tenancy, or ChatGPT remote connector in V1. Claude Desktop/Copilot acceptance and production-key comparison remain post-V1 validation work; hosted GitHub CI subsequently passed. Do not add generic HTTP request or arbitrary URL tools. Financial aggregation can be added later as deterministic services.
+
+### Post-V1 product direction
+
+V1 is the secure implementation baseline, not the final distribution experience. The public project now targets a local-plugin workflow in which an MCP client installs a versioned package, prompts for sandbox or production Investec credentials as secrets, and launches the server over `stdio`. Sandbox is the primary first-run and contributor environment. Production uses the same three read-only tools and client-credentials token flow with a separately restricted production key.
+
+The planned distribution is a versioned OCI image plus official MCP Registry metadata, followed by self-contained desktop-friendly packaging if useful. Registry metadata may describe required secret inputs, but the server remains responsible for fixed origins, approved scopes, token acquisition and refresh, authorization, and redaction. The ordinary user should not supply or manage bearer tokens.
+
+This direction does not authorize a hosted multi-user connector. Remote hosting would require a separate design for MCP authorization, Investec third-party access, encrypted per-user secret storage, consent, data retention, and operations. The local `stdio` package remains the default OSS product.
 
 ## 2. Source review and migration decisions
 
@@ -267,7 +276,7 @@ With a newly created *read-only* personal API key and only consented accounts: v
 ### CI workflow
 On PR and main: restore with locked dependencies, format check, build, unit + protocol tests, security static scan and secret scan, Docker build + synthetic smoke test. No secrets needed. Set branch protection / required green checks after repo exists.
 
-For V1 without a hosted repository, run the equivalent local checks and inspect the workflow. A hosted green run becomes an acceptance gate when a repository is created.
+The first hosted GitHub Actions run for the tagged V1 commit passed. Protect the default branch with the CI job as a required check as part of the OSS repository-hardening milestone.
 
 ## 11. Definition of Done for V1
 
@@ -280,7 +289,7 @@ For V1 without a hosted repository, run the equivalent local checks and inspect 
 - [x] Native and Docker E2E tests pass with synthetic fixtures.
 - [x] `README`, local setup, security caveats, Docker launch and troubleshooting documented.
 - [x] Read-only mock sandbox smoke test recorded as pass/fail only (no raw financial data).
-- [x] Local build, test, format, dependency, secret-scan, and Docker checks pass; hosted CI is required once a GitHub repository exists.
+- [x] Local build, test, format, dependency, secret-scan, and Docker checks pass; the first hosted CI run passed on the tagged commit.
 
 Claude Desktop/Copilot manual acceptance and production-key validation are post-V1 checks. Production access requires fresh confirmation of key scopes, account restrictions, date and paging behavior, and sanitized pass/fail evidence.
 
@@ -292,6 +301,7 @@ Claude Desktop/Copilot manual acceptance and production-key validation are post-
 **ADR-004 Read-only by construction:** Three independent controls: Investec key permissions, gateway GET/route allowlist, MCP tool discovery.  
 **ADR-005 No database:** Avoid data duplication and retention risk in personal connector V1.  
 **ADR-006 Docker optional runtime:** Native execution remains primary for Codex; Docker must be equally secure and testable.
+**ADR-007 Sandbox-first local package:** Distribute the read-only `stdio` server as an installable OSS package. Clients may collect secret configuration, while the local server owns the Investec client-credentials flow. Production is a configuration choice, not a separate implementation. Hosted multi-user operation requires a future ADR.
 
 ## 13. Delivery sequence and risks
 
@@ -302,7 +312,9 @@ Claude Desktop/Copilot manual acceptance and production-key validation are post-
 5. Establish security/adversarial tests and CI.
 6. Validate Codex native use and synthetic protocol calls.
 7. Package/test Docker stdio; complete read-only mock sandbox smoke test.
-8. After V1, validate Claude/Copilot and a restricted production key when those environments exist.
+8. After V1, add the OSS foundation, sandbox-first connection diagnostics, published package, and MCP Registry metadata.
+9. Validate package installation and sandbox use across supported MCP clients.
+10. Treat restricted production-key validation as optional compatibility evidence rather than a contributor prerequisite.
 
 **Estimated engineering effort:** 28–45 hours for a maintainable .NET implementation and tests; +4–8 hours for Docker/integration troubleshooting, contingent on API availability. Estimates are planning ranges, not guarantees.
 
