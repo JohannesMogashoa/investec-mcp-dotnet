@@ -21,5 +21,6 @@ ENTRYPOINT ["dotnet", "InvestecMcp.Tests.dll", "--banking-test"]
 FROM mcr.microsoft.com/dotnet/runtime:11.0 AS production
 WORKDIR /app
 COPY --from=build /app/ ./
+LABEL io.modelcontextprotocol.server.name="io.github.JohannesMogashoa/investec-mcp-dotnet"
 USER $APP_UID
 ENTRYPOINT ["dotnet", "InvestecMcp.dll"]

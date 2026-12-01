@@ -75,6 +75,16 @@ internal static class ConnectionDiagnostics
             Console.Error.WriteLine($"Connection check: failed ({exception.Code})");
             return 1;
         }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            Console.Error.WriteLine("Connection check: failed (timeout)");
+            return 1;
+        }
+        catch (Exception)
+        {
+            Console.Error.WriteLine("Connection check: failed (unexpected_error)");
+            return 1;
+        }
     }
 
     private static string ConfigurationEnvironment(InvestecOptions options) =>

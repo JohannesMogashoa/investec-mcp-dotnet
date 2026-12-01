@@ -2,7 +2,7 @@
 
 Investec MCP is an open-source, sandbox-first .NET 11 MCP server for listing Investec accounts, reading balances, and retrieving transactions. The project is moving toward an installable local-plugin experience: install a published package, choose sandbox or production, enter the corresponding Investec credentials through secret-aware configuration, and use the same three read-only tools in either environment.
 
-The current `v0.1.0` release is a working `stdio` server that can be built from source or run with Docker. Its sandbox flow has been exercised against Investec's mock API. Published package installation and MCP Registry discovery are the next delivery milestone; see [project direction](docs/project-direction.md) and the [implementation backlog](GITHUB_BACKLOG.md).
+The current `v0.1.0` release is a working `stdio` server that can be built from source or run with Docker. Its sandbox flow has been exercised against Investec's mock API. Published package installation and MCP Registry discovery are the next delivery milestone; the [release workflow and publication steps](docs/package-release.md) are prepared, while the public image and Registry listing remain pending. See [project direction](docs/project-direction.md) and the [implementation backlog](GITHUB_BACKLOG.md).
 
 ## Start with the sandbox
 
@@ -15,11 +15,15 @@ INVESTEC_CLIENT_SECRET=<sandbox client secret>
 INVESTEC_API_KEY=<sandbox API key>
 ```
 
+Use Investec's published mock credentials from the [Private Bank API reference](docs/sa-pb-account-information.yaml). The checked-in [sandbox environment template](.env.sandbox.example) contains placeholders only.
+
 The server requests the fixed read scopes (`accounts balances transactions`) and obtains and refreshes its own bearer token. Keep credentials in a private environment or OS secret store. Do not put them in this repository or directly in shared MCP configuration. Sandbox data is mock data and stateless. Calls can be repeated, and balances do not change after sandbox transfers. The connector remains read-only and does not expose transfer, payment, or document tools.
 
 Copy [.env.sandbox.example](.env.sandbox.example) to `.env.sandbox`, fill in the published sandbox credentials, then run `./scripts/test-sandbox.sh`. This explicit external check reports only pass/fail details and never prints account or transaction payloads. It is not part of routine CI.
 
 To verify a configured local connection without opening an MCP session, run `dotnet run --project src/InvestecMcp -- --check-connection`. It validates configuration, the exact three-tool set, token acquisition, and account discovery, and reports no banking payloads. The environment must be explicitly set to `sandbox` or `production`; there is no production default.
+
+In your MCP client, call `get_accounts` first. Use an `accountId` from that result to call `get_account_balance` and `get_account_transactions` with a bounded date range. These same three read-only tools work in production when you select `production` and use a restricted Direct API key.
 
 The server exchanges these values for a short-lived bearer token and refreshes it in memory. Users should not obtain or paste bearer tokens into MCP configuration. Production follows the same flow with a restricted production Direct API connection and the fixed production Investec origin.
 

@@ -7,8 +7,8 @@ This document turns [the backlog](../GITHUB_BACKLOG.md) and [project direction](
 - **V1 complete:** the .NET 11 `stdio` server exposes exactly three read-only tools with a fixed-origin Investec gateway, client-credentials token management, restrictive account authorization, bounded output, sanitized errors, and synthetic protocol coverage.
 - **Sandbox verified:** Codex and the opt-in smoke test completed account, balance, and short-range transaction calls against Investec's mock sandbox without persisting returned payloads.
 - **Delivery verified:** native and restricted Docker protocol checks passed. The tagged `v0.1.0` commit is on GitHub and its first hosted CI run passed.
-- **Current limitation:** users still build the source or local Docker image and supply environment variables manually. There is no published package, MCP Registry entry, secret-aware installation prompt, or connection diagnostic command.
-- **Public project gap:** licensing, contribution governance, issue templates, protected required CI, and public release packaging remain to be completed.
+- **Current limitation:** users still build the source or local Docker image and supply environment variables manually. The GHCR release workflow and MCP Registry manifest are prepared, but no published package, Registry entry, or secret-aware client installation has been verified. See [package release](package-release.md).
+- **Public project gap:** the MIT license, contribution governance, and sandbox quickstart are in place. GitHub private vulnerability reporting was confirmed enabled on 2026-12-01; protected required CI and public package release remain to be completed.
 
 ## Product principles
 
@@ -23,20 +23,20 @@ This document turns [the backlog](../GITHUB_BACKLOG.md) and [project direction](
 
 | Workstream | Tickets | Work and handoff |
 | --- | --- | --- |
-| OSS foundation | #28 | Select a license; add contribution, conduct, security-reporting, issue, and PR guidance; document the invariants contributors must preserve. |
-| Sandbox onboarding | #29–31 | Add placeholder configuration, canonical quickstart, explicit connection diagnostics, honest missing-credential behavior, explicit environment choice, and fixed read scopes. |
-| Package delivery | #32 | Publish versioned multi-architecture OCI images to GHCR with protocol, isolation, integrity, and supply-chain evidence. |
-| MCP discovery | #33 | Add validated `server.json` metadata for the OCI `stdio` package and declare credential fields as required secrets. |
+| OSS foundation | #28 | Complete: MIT license, contributor and security guidance, templates, and enabled private reporting. |
+| Sandbox onboarding | #29–31 | #29 complete. #30–31 behavior is implemented; synthetic diagnostic checks and a final credential-free suite run remain. |
+| Package delivery | #32 | Signed-tag GHCR workflow is prepared with multi-architecture build, overwrite guard, SBOM/provenance, and published-image checks. A successful public release remains outstanding. |
+| MCP discovery | #33 | `server.json` is prepared for the planned `v0.2.0` OCI `stdio` package and declares credential secrets. Validate and publish it after the image exists. |
 | Client acceptance | #20–21, #34 | Install from the published metadata in supported clients, enter sandbox credentials through their documented secret mechanisms, and call all three tools. |
 | Desktop packaging research | #35 | After registry installation is proven, evaluate self-contained binaries or an MCP bundle for a no-Docker experience. |
 | API contract refinement | #03, #12, #14, #24 | Keep paging fail-safe behavior. Verify sandbox date/error behavior and optional production compatibility without blocking OSS participation. |
 
 ## Delivery sequence
 
-1. Complete #28 so reuse, contribution, and vulnerability reporting are unambiguous.
-2. Complete #29–31 and prove the sandbox-first flow from a fresh checkout without weakening production safeguards.
-3. Publish and verify the versioned image in #32.
-4. Publish registry metadata in #33 with secret inputs and immutable package coordinates.
+1. Complete #28 so reuse, contribution, and vulnerability reporting are unambiguous. **Complete.**
+2. Complete #29–31 and prove the sandbox-first flow from a fresh checkout without weakening production safeguards. **#29 complete; #30–31 behavior is implemented, with synthetic checks outstanding.**
+3. Create a signed `v0.2.0` release and verify the published versioned image in #32.
+4. Validate and publish registry metadata in #33 with secret inputs and the released package coordinate.
 5. Perform cross-client sandbox acceptance in #34 and update client-specific recovery guidance from observed behavior.
 6. Evaluate desktop-friendly packaging in #35 only after the registry package contract is stable.
 7. Pursue production compatibility and additional read-only features independently of the contributor path.

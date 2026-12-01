@@ -46,7 +46,7 @@ The local package model keeps banking credentials on the user's machine. A futur
 
 ## Distribution direction
 
-The first public distribution target is a versioned OCI image in GitHub Container Registry with a `server.json` entry in the official MCP Registry. The manifest should describe the `stdio` transport and prompt for:
+The first public distribution target is a versioned OCI image in GitHub Container Registry with a `server.json` entry in the official MCP Registry. The release workflow and a manifest for the planned `v0.2.0` package are prepared; neither the image nor Registry listing is published yet. The manifest describes the `stdio` transport and requests:
 
 - `INVESTEC_API_ENVIRONMENT`, with explicit `sandbox` and `production` choices;
 - `INVESTEC_CLIENT_ID`, marked required and secret;
@@ -58,7 +58,7 @@ The approved read scopes should become an application invariant rather than a va
 
 ## Open-source contribution model
 
-The public project needs a recognized open-source license, contribution and conduct guidance, a vulnerability-reporting policy, issue and pull-request templates, versioned releases, and protected required CI. Contributor documentation must explain how to add or change behavior while preserving these invariants:
+The repository now uses the MIT License and has contribution and conduct guidance, a vulnerability-reporting policy, issue forms, and a pull-request template. GitHub's repository status API confirmed private vulnerability reporting enabled on 2026-12-01. Versioned public releases and protected required CI remain repository-level work. Contributor documentation must explain how to add or change behavior while preserving these invariants:
 
 - read-only MCP tools and explicit registration;
 - no generic HTTP method or arbitrary URL capability;

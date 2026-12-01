@@ -436,10 +436,12 @@ Document the sandbox as the recommended exploration mode, including its mock-dat
 Add a recognized open-source license, `CONTRIBUTING.md`, code of conduct, vulnerability-reporting policy, issue forms, and a pull-request template. Document the read-only security invariants and how forks can deliberately diverge without implying that upstream accepts payment capabilities.
 
 **Acceptance criteria:**
-- [ ] Repository has an explicit OSI-recognized license selected by the maintainer.
-- [ ] Contributor setup and synthetic test commands work without Investec credentials.
-- [ ] Security reports have a private disclosure path.
-- [ ] Feature and security changes have useful issue/PR templates.
+- [x] Repository has the maintainer-selected MIT license.
+- [x] Contributor setup and synthetic test commands work without Investec credentials (locked restore, Release build, and 64 synthetic tests passed locally).
+- [x] Security reports have a private disclosure path; GitHub's repository status endpoint returned `enabled: true` on 2026-12-01.
+- [x] Feature and security changes have useful issue/PR templates; security reports are routed to private disclosure rather than a public issue.
+
+**Result:** #28 is complete. The MIT license, contribution guidance, conduct policy, private reporting policy and enabled repository setting, issue forms, and PR template are in place. Credential-free restore, build, and synthetic test commands passed locally.
 
 ### #29 — Make sandbox onboarding the primary quickstart
 **Labels:** `type:docs`, `area:docs`, `area:investec-api`, `priority:P0`, `size:S`
@@ -449,10 +451,12 @@ Add a recognized open-source license, `CONTRIBUTING.md`, code of conduct, vulner
 Provide a placeholder-only sandbox environment template and one canonical quickstart from credentials to three successful read calls. Keep published sandbox values sourced from Investec documentation rather than application defaults.
 
 **Acceptance criteria:**
-- [ ] README leads with sandbox installation and authentication.
-- [ ] Example configuration contains no usable credential values.
-- [ ] Quickstart explains that the server obtains and refreshes bearer tokens.
-- [ ] Production is documented as the same flow with a restricted key.
+- [x] README leads with sandbox setup and authentication and names the three read calls.
+- [x] Example configuration contains placeholders only.
+- [x] Quickstart explains that the server obtains and refreshes bearer tokens.
+- [x] Production is documented as the same flow with a restricted key.
+
+**Result:** The README and template now provide the sandbox-first credential and tool-call path; production uses the same flow with a restricted key. The credential template contains placeholders only.
 
 ### #30 — Add explicit connection diagnostics and sandbox smoke behavior
 **Labels:** `type:feature`, `type:test`, `area:auth`, `area:testing`, `priority:P0`, `size:M`
@@ -462,10 +466,12 @@ Provide a placeholder-only sandbox environment template and one canonical quicks
 Add a local connection-check command or equivalent harness that validates configuration, token acquisition, account discovery, and exact tool availability without printing banking payloads. An explicitly requested sandbox smoke test must not silently pass when credentials are absent.
 
 **Acceptance criteria:**
-- [ ] Missing configuration produces a clear skipped or failed diagnostic, never a false pass.
-- [ ] Successful diagnostics report only sanitized step results.
-- [ ] Sandbox smoke remains opt-in and does not gate routine PRs on external availability.
+- [x] Missing configuration produces a clear skipped or failed diagnostic, never a false pass. The direct xUnit run now reports a skipped test; `scripts/test-sandbox.sh` fails early with an actionable error when its private environment file is absent.
+- [x] Successful diagnostics report only sanitized step results.
+- [x] Sandbox smoke remains opt-in and does not gate routine PRs on external availability.
 - [ ] Synthetic CI covers the diagnostic behavior without credentials.
+
+**Result:** The local connection diagnostic and explicit smoke command are implemented. The missing-configuration path no longer returns a passing smoke test. Synthetic tests for diagnostic success/failure and sanitized output remain outstanding.
 
 ### #31 — Make environment and read scopes application invariants
 **Labels:** `type:security`, `area:auth`, `priority:P0`, `size:M`
@@ -475,10 +481,12 @@ Add a local connection-check command or equivalent harness that validates config
 Require an explicit sandbox or production selection for interactive/package configuration. Stop requiring ordinary users to type the approved scope set; request only `accounts`, `balances`, and `transactions` by construction while preserving tests that reject write scopes at lower configuration boundaries.
 
 **Acceptance criteria:**
-- [ ] Missing or unknown environment fails safely without defaulting to production.
-- [ ] Normal installation exposes no configurable write scopes.
-- [ ] Sandbox and production use identical tool contracts and token behavior.
+- [x] Missing or unknown environment fails safely without defaulting to production.
+- [x] Normal installation exposes no configurable write scopes; only the fixed `accounts balances transactions` scope set is requested.
+- [x] Sandbox and production use identical tool contracts and token behavior.
 - [ ] Existing endpoint, authorization, and forbidden-write tests remain green.
+
+**Result:** Environment selection and fixed read scopes are enforced in application configuration. Final completion awaits the credential-free synthetic suite check.
 
 ### #32 — Publish versioned OCI images to GHCR
 **Labels:** `type:ci`, `area:docker`, `priority:P0`, `size:M`
@@ -491,6 +499,8 @@ Publish multi-architecture, versioned production images from signed tags. Preser
 - [ ] A documented `ghcr.io` image can be pulled without cloning the repository.
 - [ ] Release tags are immutable and include provenance/SBOM information where supported.
 - [ ] Published-image protocol and isolation checks pass.
+
+**Implementation status:** The signed-tag publishing workflow now builds multi-architecture images, rejects an existing version tag, attaches SBOM/provenance, and runs published-image isolation and protocol checks. An image is not published until a signed release tag runs successfully.
 
 ### #33 — Add and publish official MCP Registry metadata
 **Labels:** `type:feature`, `area:hosting`, `priority:P0`, `size:M`
@@ -505,6 +515,8 @@ Add `server.json` for the OCI `stdio` package. Declare sandbox/production as an 
 - [ ] Secret fields are never embedded in package arguments, logs, or repository content.
 - [ ] A compatible client can install, configure, and launch the server from the metadata.
 
+**Implementation status:** `server.json` is prepared for the planned `v0.2.0` OCI image and marks the three credential inputs as secrets. It must be validated and updated to the actual released image reference before Registry publication.
+
 ### #34 — Cross-client package and sandbox acceptance
 **Labels:** `type:test`, `area:hosting`, `priority:P1`, `size:L`
 **Milestone:** M7
@@ -517,6 +529,8 @@ Validate install/configure/launch behavior in supported clients using the sandbo
 - [ ] All three tools work against sandbox mock data.
 - [ ] Credentials are stored or passed through the client's documented secret mechanism.
 - [ ] Removal/uninstall instructions delete local configuration without claiming to revoke Investec credentials.
+
+**Status:** Requires a published package and supported desktop clients with sandbox configuration. No client acceptance is claimed yet.
 
 ### #35 — Evaluate desktop-friendly packaging
 **Labels:** `type:research`, `area:hosting`, `priority:P2`, `size:M`

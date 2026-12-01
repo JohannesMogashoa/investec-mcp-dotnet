@@ -1,0 +1,51 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.JohannesMogashoa/investec-mcp-dotnet",
+  "title": "Investec MCP",
+  "description": "Read Investec accounts, balances, and transactions through three bounded read-only tools.",
+  "version": "0.2.0",
+  "repository": {
+    "url": "https://github.com/JohannesMogashoa/investec-mcp-dotnet",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/johannesmogashoa/investec-mcp-dotnet:v0.2.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "INVESTEC_API_ENVIRONMENT",
+          "description": "Choose the fixed Investec API environment.",
+          "isRequired": true,
+          "choices": ["sandbox", "production"]
+        },
+        {
+          "name": "INVESTEC_CLIENT_ID",
+          "description": "Investec client ID for the selected environment.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "INVESTEC_CLIENT_SECRET",
+          "description": "Investec client secret for the selected environment.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "INVESTEC_API_KEY",
+          "description": "Investec API key for the selected environment.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "INVESTEC_ALLOWED_ACCOUNT_IDS",
+          "description": "Optional comma-separated extra account restriction. It can only reduce access.",
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

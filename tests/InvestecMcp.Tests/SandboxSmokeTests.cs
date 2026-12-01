@@ -12,8 +12,8 @@ public sealed class SandboxSmokeTests
         var environmentFile = Environment.GetEnvironmentVariable("INVESTEC_SANDBOX_SMOKE_ENV_FILE");
         if (string.IsNullOrWhiteSpace(environmentFile))
         {
-            Console.WriteLine("SKIPPED: sandbox smoke test is opt-in; run scripts/test-sandbox.sh with sandbox credentials.");
-            return;
+            throw Xunit.Sdk.SkipException.ForSkip(
+                "Sandbox smoke is opt-in; run scripts/test-sandbox.sh with sandbox credentials.");
         }
 
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
