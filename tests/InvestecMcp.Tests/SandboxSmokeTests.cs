@@ -6,15 +6,11 @@ namespace InvestecMcp.Tests;
 
 public sealed class SandboxSmokeTests
 {
-    [Fact]
+    [SandboxSmokeFact]
     public async Task Sandbox_ReadOnlyToolsReturnExpectedShapes_WhenPrivateEnvironmentIsProvided()
     {
         var environmentFile = Environment.GetEnvironmentVariable("INVESTEC_SANDBOX_SMOKE_ENV_FILE");
-        if (string.IsNullOrWhiteSpace(environmentFile))
-        {
-            throw Xunit.Sdk.SkipException.ForSkip(
-                "Sandbox smoke is opt-in; run scripts/test-sandbox.sh with sandbox credentials.");
-        }
+        Assert.False(string.IsNullOrWhiteSpace(environmentFile));
 
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         var startInfo = new ProcessStartInfo(
@@ -145,5 +141,16 @@ public sealed class SandboxSmokeTests
             Assert.False(isError.GetBoolean());
         }
         return result.GetProperty("structuredContent").GetProperty("result");
+    }
+}
+
+public sealed class SandboxSmokeFactAttribute : FactAttribute
+{
+    public SandboxSmokeFactAttribute()
+    {
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("INVESTEC_SANDBOX_SMOKE_ENV_FILE")))
+        {
+            Skip = "Sandbox smoke is opt-in; run scripts/test-sandbox.sh with sandbox credentials.";
+        }
     }
 }

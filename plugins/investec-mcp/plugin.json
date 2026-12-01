@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "investec-mcp",
+  "version": "0.1.0",
+  "description": "Read-only Investec account, balance, and transaction tools for Codex desktop.",
+  "author": {
+    "name": "Investec MCP contributors"
+  },
+  "repository": "https://github.com/JohannesMogashoa/investec-mcp-dotnet",
+  "license": "MIT",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Investec MCP",
+        "shortDescription": "Read-only Investec sandbox account tools",
+        "developerName": "Investec MCP contributors",
+        "category": "Finance",
+        "capabilities": ["Read"]
+      }
+    }
+  }
+}

@@ -469,9 +469,9 @@ Add a local connection-check command or equivalent harness that validates config
 - [x] Missing configuration produces a clear skipped or failed diagnostic, never a false pass. The direct xUnit run now reports a skipped test; `scripts/test-sandbox.sh` fails early with an actionable error when its private environment file is absent.
 - [x] Successful diagnostics report only sanitized step results.
 - [x] Sandbox smoke remains opt-in and does not gate routine PRs on external availability.
-- [ ] Synthetic CI covers the diagnostic behavior without credentials.
+- [x] Synthetic CI covers the diagnostic behavior without credentials, including missing and invalid settings, fixed scopes, sanitized success/failure, and timeout handling.
 
-**Result:** The local connection diagnostic and explicit smoke command are implemented. The missing-configuration path no longer returns a passing smoke test. Synthetic tests for diagnostic success/failure and sanitized output remain outstanding.
+**Result:** Synthetic diagnostic tests run without Investec credentials and verify sanitized results, fixed read scopes, configuration failures, upstream failures, and timeout handling. The explicit sandbox smoke remains opt-in and reports a discovery-time skip in the routine suite when its private environment file is absent.
 
 ### #31 — Make environment and read scopes application invariants
 **Labels:** `type:security`, `area:auth`, `priority:P0`, `size:M`
@@ -484,9 +484,9 @@ Require an explicit sandbox or production selection for interactive/package conf
 - [x] Missing or unknown environment fails safely without defaulting to production.
 - [x] Normal installation exposes no configurable write scopes; only the fixed `accounts balances transactions` scope set is requested.
 - [x] Sandbox and production use identical tool contracts and token behavior.
-- [ ] Existing endpoint, authorization, and forbidden-write tests remain green.
+- [x] Existing endpoint, authorization, and forbidden-write tests remain green.
 
-**Result:** Environment selection and fixed read scopes are enforced in application configuration. Final completion awaits the credential-free synthetic suite check.
+**Result:** Environment selection and fixed read scopes are enforced in application configuration. The complete credential-free suite passes, including endpoint, authorization, and forbidden-write checks.
 
 ### #32 — Publish versioned OCI images to GHCR
 **Labels:** `type:ci`, `area:docker`, `priority:P0`, `size:M`

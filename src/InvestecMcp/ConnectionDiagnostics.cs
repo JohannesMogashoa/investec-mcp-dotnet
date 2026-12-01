@@ -16,23 +16,31 @@ internal static class ConnectionDiagnostics
         "get_account_transactions"
     ];
 
-    public static async Task<int> RunAsync(CancellationToken cancellationToken = default)
+    public static async Task<int> RunAsync(
+        CancellationToken cancellationToken = default,
+        IConfiguration? configuration = null,
+        Func<HttpMessageHandler>? handlerFactory = null,
+        TextWriter? output = null,
+        TextWriter? error = null,
+        TimeProvider? timeProvider = null)
     {
+        output ??= Console.Out;
+        error ??= Console.Error;
         InvestecOptions options;
         try
         {
-            var configuration = new ConfigurationBuilder()
+            configuration ??= new ConfigurationBuilder()
                 .AddEnvironmentVariables()
                 .Build();
             options = InvestecOptions.FromConfiguration(configuration);
         }
         catch (InvalidOperationException exception)
         {
-            Console.Error.WriteLine($"Configuration: failed ({exception.Message})");
+            error.WriteLine($"Configuration: failed ({exception.Message})");
             return 1;
         }
 
-        Console.WriteLine($"Configuration: valid ({ConfigurationEnvironment(options)})");
+        output.WriteLine($"Configuration: valid ({ConfigurationEnvironment(options)})");
 
         var availableTools = typeof(BankingTools)
             .GetMethods(BindingFlags.Instance | BindingFlags.Public)
@@ -42,47 +50,49 @@ internal static class ConnectionDiagnostics
             .ToArray();
         if (!availableTools.SequenceEqual(ExpectedTools.Order(StringComparer.Ordinal), StringComparer.Ordinal))
         {
-            Console.Error.WriteLine("Read-only tools: failed (unexpected tool set)");
+            error.WriteLine("Read-only tools: failed (unexpected tool set)");
             return 1;
         }
 
-        Console.WriteLine("Read-only tools: valid (3 expected tools)");
+        output.WriteLine("Read-only tools: valid (3 expected tools)");
 
-        using var tokenHttp = new HttpClient { Timeout = options.HttpTimeout };
-        using var gatewayHttp = new HttpClient { Timeout = options.HttpTimeout };
-        var tokens = new InvestecTokenProvider(tokenHttp, options, TimeProvider.System);
-        var gateway = new InvestecGateway(gatewayHttp, tokens, options, TimeProvider.System);
+        handlerFactory ??= static () => new SocketsHttpHandler();
+        timeProvider ??= TimeProvider.System;
+        using var tokenHttp = new HttpClient(handlerFactory(), disposeHandler: true) { Timeout = options.HttpTimeout };
+        using var gatewayHttp = new HttpClient(handlerFactory(), disposeHandler: true) { Timeout = options.HttpTimeout };
+        var tokens = new InvestecTokenProvider(tokenHttp, options, timeProvider);
+        var gateway = new InvestecGateway(gatewayHttp, tokens, options, timeProvider);
 
         try
         {
             _ = await tokens.GetTokenAsync(cancellationToken);
-            Console.WriteLine("Authentication: successful");
+            output.WriteLine("Authentication: successful");
 
             var response = await gateway.GetAccountsAsync(cancellationToken);
             var accountCount = response.Data?.Accounts?.Count;
             if (accountCount is null)
             {
-                Console.Error.WriteLine("Account discovery: failed (invalid response)");
+                error.WriteLine("Account discovery: failed (invalid response)");
                 return 1;
             }
 
-            Console.WriteLine($"Account discovery: successful ({accountCount.Value} authorized accounts)");
-            Console.WriteLine("Connection check: passed");
+            output.WriteLine($"Account discovery: successful ({accountCount.Value} authorized accounts)");
+            output.WriteLine("Connection check: passed");
             return 0;
         }
         catch (InvestecGatewayException exception)
         {
-            Console.Error.WriteLine($"Connection check: failed ({exception.Code})");
+            error.WriteLine($"Connection check: failed ({exception.Code})");
             return 1;
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            Console.Error.WriteLine("Connection check: failed (timeout)");
+            error.WriteLine("Connection check: failed (timeout)");
             return 1;
         }
         catch (Exception)
         {
-            Console.Error.WriteLine("Connection check: failed (unexpected_error)");
+            error.WriteLine("Connection check: failed (unexpected_error)");
             return 1;
         }
     }
